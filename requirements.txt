@@ -1,0 +1,10 @@
+# Install a suitable PyTorch build separately; see README for the verified CUDA setup.
+torch==2.5.1
+numpy==2.2.6
+Pillow==11.3.0
+scipy==1.15.3
+scikit-image==0.25.2
+matplotlib==3.10.8
+requests==2.32.5
+pydicom==3.0.1
+constriction==0.4.2

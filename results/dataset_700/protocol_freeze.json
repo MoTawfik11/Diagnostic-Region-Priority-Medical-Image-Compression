@@ -1,0 +1,21 @@
+{
+  "frozen_utc": "2026-10-19T10:05:26.512741+00:00",
+  "files": {
+    "configs/experiments_700.json": "767f6cbd4e7392e95f584acf2b651e0efe8dd4452962e03416307d61d256467c",
+    "data/manifests/lidc_700.json": "7d812504bcded2dc7fd8d9e0b0238082ff9d418ad16404514133b1115343197e",
+    "docs/DATASET_700.md": "0e7359bd29213489d5686d807aae1354d668e16eccd9ca3cd47dec7aa8436133",
+    "outputs/dataset_700/training/uniform/best.pt": "96d50c3771c23210dc2b9333d1a8cb433ed8dfd16ca075b83a8518f8ec66b7f8",
+    "outputs/dataset_700/training/roi_loss/best.pt": "7c9a1150a03790b8f2ce2c2adfdf0d030c98573ba5bee1737d524a54d427bfb9",
+    "outputs/dataset_700/training/roi_gain/best.pt": "ef8bf8ddbd723f2356c2d5f89955514fd83192c79e166dec5c0fbfc116c7de88",
+    "src/roi_codec/__init__.py": "b29e78c3b09325891e85e1565d0a2d9fca0f2c542143d02d3b679bec192b13b2",
+    "src/roi_codec/bitstream.py": "32f2160bfcf7602fe0c22e7fa05c4b3965feeec9487d4679f1b19f805e5ba9ac",
+    "src/roi_codec/cli.py": "ebc09845f6c84421dd1be794fafe4aee8074e8c26e381a58b22709db2dc06728",
+    "src/roi_codec/data.py": "a36fcf42439e39dab990f7833ea3e9bd8a0ab2e660dcd569555b128b1282ab68",
+    "src/roi_codec/experiments.py": "89a73a94e2b3b1457ae2bc7b80858da470d8f182ce97f6ec80d9281ecc6ceca3",
+    "src/roi_codec/jpeg2000.py": "8a825a011fee41c32cc11cd135b39f02ebad8ca3fe8622e8957cd1617cc2ee05",
+    "src/roi_codec/metrics.py": "30437687fb5ea212a429e4aab46358b8a06573f660b18f49ba376c78dada7864",
+    "src/roi_codec/model.py": "51f1d9f57ac4657d27a689f4c2d5282ddc8068628e13c2dc166baf8c436d62c5",
+    "src/roi_codec/training.py": "fd70c8dcbd0818d37490dd1795ebc168a8881467fc9bae22856421751dd5cc81"
+  },
+  "note": "Configuration and best-validation checkpoints frozen before held-out test performance evaluation. No hyperparameters selected from test metrics."
+}

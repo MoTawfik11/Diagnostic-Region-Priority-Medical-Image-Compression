@@ -1,0 +1,13 @@
+gain,roi_area_group,images,subjects,mean_roi_psnr_delta,mean_background_psnr_delta,aggregation
+0.5,under_64_pixels,45,15,2.9799449647395875,-0.12023365787660209,descriptive image-level mean; no independence claim
+0.5,64_to_255_pixels,39,18,2.567214332092437,-0.3279868628360057,descriptive image-level mean; no independence claim
+0.5,256_plus_pixels,21,8,1.6805673416857685,-0.44868125970813905,descriptive image-level mean; no independence claim
+1,under_64_pixels,45,15,0.8716057855707251,-0.7644551244072582,descriptive image-level mean; no independence claim
+1,64_to_255_pixels,38,17,-0.3345219065846816,-1.0475795670027521,descriptive image-level mean; no independence claim
+1,256_plus_pixels,21,8,-1.4689406320641498,-1.0245360163234343,descriptive image-level mean; no independence claim
+2,under_64_pixels,45,15,-1.8074961421894573,-2.368685420839062,descriptive image-level mean; no independence claim
+2,64_to_255_pixels,39,18,-3.278999588316086,-2.625160291658436,descriptive image-level mean; no independence claim
+2,256_plus_pixels,21,8,-4.623599487055172,-2.8412305237936173,descriptive image-level mean; no independence claim
+4,under_64_pixels,45,15,-4.375094833571355,-4.31788894327484,descriptive image-level mean; no independence claim
+4,64_to_255_pixels,39,18,-6.294811293224907,-4.7849474314025,descriptive image-level mean; no independence claim
+4,256_plus_pixels,21,8,-8.367055073236717,-5.926035968947681,descriptive image-level mean; no independence claim

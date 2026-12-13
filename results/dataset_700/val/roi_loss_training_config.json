@@ -1,0 +1,19 @@
+{
+  "command": "train",
+  "manifest": "data/manifests/lidc_700.json",
+  "output": "outputs/dataset_700/training/roi_loss",
+  "device": "cuda",
+  "epochs": 100,
+  "batch_size": 32,
+  "crop": 128,
+  "samples_per_image": 4,
+  "width": 32,
+  "latent_channels": 48,
+  "learning_rate": 0.001,
+  "lmbda": 256.0,
+  "alpha": 32.0,
+  "base_gain": 1.0,
+  "roi_ratio": 1.0,
+  "seed": 42,
+  "manifest_sha256": "7d812504bcded2dc7fd8d9e0b0238082ff9d418ad16404514133b1115343197e"
+}

@@ -1,0 +1,31 @@
+# Python and local environments
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.ipynb_checkpoints/
+.pytest_cache/
+.deepeval/
+*.egg-info/
+
+# Data, credentials and generated training artifacts
+data/raw/
+data/processed/
+outputs/
+checkpoints/
+*.pt
+*.pth
+.env
+kaggle.json
+
+# LaTeX intermediate files
+*.aux
+*.bbl
+*.blg
+*.log
+*.out
+*.toc
+*.synctex.gz
+
+# Local reproduction results; submitted dataset_700 records remain separate
+results/reproduction/

@@ -1,0 +1,10 @@
+{
+  "checkpoint": "outputs/dataset_700/training/uniform/best.pt",
+  "checkpoint_sha256": "96d50c3771c23210dc2b9333d1a8cb433ed8dfd16ca075b83a8518f8ec66b7f8",
+  "manifest_sha256": "7d812504bcded2dc7fd8d9e0b0238082ff9d418ad16404514133b1115343197e",
+  "parameter_count": 181137,
+  "checkpoint_bytes": 730398,
+  "device": "cpu",
+  "roi_ratio": 1.0,
+  "peak_cuda_bytes": null
+}

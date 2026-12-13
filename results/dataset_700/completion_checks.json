@@ -1,0 +1,47 @@
+{
+  "images": 700,
+  "subjects": 140,
+  "splits": {
+    "train": 490,
+    "val": 105,
+    "test": 105
+  },
+  "original_rows_preserved": 295,
+  "source_image_and_mask_hashes_verified": 700,
+  "protocol_hashes_verified": 15,
+  "historical_data_config_and_checkpoints_unchanged": true,
+  "training_epochs_per_variant": 100,
+  "comparisons": {
+    "val/uniform": {
+      "measurement_rows": 840,
+      "learned_files": 420,
+      "jpeg2000_files": 420
+    },
+    "test/uniform": {
+      "measurement_rows": 840,
+      "learned_files": 420,
+      "jpeg2000_files": 420
+    },
+    "val/roi_loss": {
+      "measurement_rows": 840,
+      "learned_files": 420,
+      "jpeg2000_files": 420
+    },
+    "test/roi_loss": {
+      "measurement_rows": 840,
+      "learned_files": 420,
+      "jpeg2000_files": 420
+    },
+    "val/roi_gain": {
+      "measurement_rows": 840,
+      "learned_files": 420,
+      "jpeg2000_files": 420
+    },
+    "test/roi_gain": {
+      "measurement_rows": 840,
+      "learned_files": 420,
+      "jpeg2000_files": 420
+    }
+  },
+  "standalone_cpu_demo_passed": true
+}

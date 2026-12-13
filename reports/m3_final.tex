@@ -1,0 +1,789 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs,tabularx}
+\usepackage[round]{natbib}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{caption,placeins}
+\usepackage{xurl}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,
+  urlcolor=blue!50!black,pdftitle={Diagnostic-Region-Priority Medical Image Compression: Final Report},
+  pdfauthor={Mohamed Tawfik Elkholy and Tasneem Galal Habbk}}
+\graphicspath{{m3_assets/}{reports/m3_assets/}}
+\newcommand{\code}[1]{\texttt{\detokenize{#1}}}
+\setlength{\emergencystretch}{2em}
+\setlength{\footskip}{42pt}
+\setlength{\textfloatsep}{12pt plus 2pt minus 2pt}
+\setlength{\intextsep}{10pt plus 2pt minus 2pt}
+\captionsetup{font=small,skip=6pt}
+\setlist[itemize]{leftmargin=*,itemsep=3pt,topsep=4pt}
+\raggedbottom
+\renewcommand{\topfraction}{0.92}
+\renewcommand{\bottomfraction}{0.85}
+\renewcommand{\textfraction}{0.06}
+\renewcommand{\floatpagefraction}{0.75}
+\setcounter{totalnumber}{5}
+\setcounter{topnumber}{4}
+\setcounter{bottomnumber}{3}
+\makeatletter
+\setlength{\@fptop}{0pt}
+\makeatother
+
+\title{\LARGE Diagnostic-Region-Priority\\[2pt]
+Medical Image Compression\\[6pt]\large Final Report}
+\author{Mohamed Tawfik Elkholy\\\small Student ID: 2600304
+\and Tasneem Galal Habbk\\\small Student ID: 2600290}
+\date{CSE 681 --- Digital Image Processing \& Video Processing}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Medical image compression can preserve the overall appearance of a scan while
+losing detail in a small annotated region. We built a learned CT image codec
+that uses a supplied nodule mask to weight reconstruction errors and adjust
+latent quantization. The codec writes real compressed files containing the
+allocation map, headers and entropy-coded features. We prepared 700 LIDC-IDRI
+slices from 140 patients, with patient-disjoint splits of 490 training,
+105 validation and 105 test slices. Three variants were trained for 100 epochs
+and compared with uniform-quality JPEG2000 at matched measured bitrates.
+On the 105-slice test set, the ROI-priority codec gained 2.57~dB in ROI-PSNR
+near 0.0828~bpp, with a patient-bootstrap 95\% interval of [1.60, 3.75]~dB.
+Background PSNR decreased by 0.26~dB. The ROI difference was close to zero at
+gain 1, and JPEG2000 performed better at gains 2 and 4. An interpolated
+three-variant ablation also showed higher ROI quality from spatial gains, with
+lower background quality than the uniform learned model. The useful result is
+a low-rate trade-off for annotated regions. These experiments do not establish
+an overall advantage over JPEG2000 or clinical safety.
+\end{abstract}
+
+\section{Introduction}
+\label{sec:intro}
+A small nodule occupies very few pixels in a CT slice. An image-wide error
+measure can therefore be dominated by the background, even when compression
+changes the annotated region. Our project asks whether a supplied region of
+interest (ROI) can guide a learned codec toward a better allocation of its
+limited storage budget. This connects transform coding, quantization, entropy
+coding and regional image-quality measurement.
+
+We implemented two controls: an ROI-weighted training loss and finer latent
+quantization near the mask. The codec transmits the coarse allocation map
+inside the file, so the decoder does not need the original image or annotation.
+We compare it with uniform-quality JPEG2000 using complete file sizes, rather
+than estimated neural-network rates.
+
+The final comparison uses a 700-slice LIDC-IDRI subset with separate patients
+for training, validation and testing. At the lowest tested gain, the ROI codec
+improves test ROI-PSNR by 2.57~dB while losing about 0.26~dB outside the ROI.
+The advantage does not continue to the higher rates. We report all four
+operating points, learned controls, uncertainty intervals and failure cases.
+The contribution is this measured allocation trade-off in a small, decodable
+prototype, rather than a reproduction of the reference paper's full network.
+
+\section{Related Work}
+\label{sec:related}
+\paragraph{Medical image compression.}
+\citet{dai2025medical} combine wavelet decomposition, cross-attention and a
+variational autoencoder for medical image compression. Their multiscale
+representation and learned feature weighting motivate preserving important
+detail, but introduce more components than our scoped convolutional prototype.
+We use externally supplied nodule annotations and an explicit transmitted gain
+map. Their results and ours cannot be compared numerically without matching
+the selected images, preprocessing and bitrate protocol.
+
+\paragraph{ROI and variable-rate control.}
+\citet{kao2023roi} condition a transformer codec on an image, an ROI mask and a
+rate parameter using generated prompts. Separating regional importance from
+overall rate is also useful here: the base gain controls overall precision,
+while the ROI/background ratio changes local priority. Our mechanism is a
+simple spatial gain applied before rounding, without transformer prompts.
+\citet{kamisli2024variablerate} use multi-objective post-training,
+quantization-reconstruction offsets and variable-rate hyper-latent quantization.
+Those refinements illustrate why sweeping one inference gain on a fixed
+checkpoint is weaker than optimizing a model for variable-rate performance.
+Our four gains are measured operating points, not independently optimized models.
+
+\paragraph{Entropy modeling.}
+\citet{jiang2023mlic} model channel, local spatial and global spatial
+relationships in the latents. Our factorized Laplace model is simpler: each
+channel has a learned mean and scale, without a hyperprior or context network.
+This keeps the implementation small and compatible with the available setup,
+but leaves latent dependencies unmodeled. The catalog's uniform-quality
+JPEG2000 baseline, implemented through OpenJPEG \citep{openjpeg}, provides the
+external comparison; none of these learned research systems is claimed as a
+reproduced numerical baseline.
+
+\FloatBarrier
+\section{Method}
+\label{sec:method}
+\subsection{Transform and ROI allocation}
+The input is a single-channel image $x\in[0,1]^{H\times W}$ and a binary mask
+$m$. Four $5\times5$ convolutions with stride 2 map channels
+$1\rightarrow32\rightarrow32\rightarrow32\rightarrow48$. The first three
+layers use GELU. Four transposed convolutions reverse the channel sequence,
+with GELU after the first three and a final sigmoid. Padding is 2 throughout;
+the transposed layers use output padding 1. The network has 181,137 trainable
+parameters, including the channel means and scales. Right/bottom replicate
+padding makes an image divisible by 16; mask padding is zero. All evaluated
+images are already $512\times512$.
+
+\par\medskip
+\noindent\begin{minipage}{\linewidth}
+\centering
+\begingroup
+\setlength{\unitlength}{1mm}
+\resizebox{\linewidth}{!}{%
+\begin{picture}(162,103)
+\footnotesize
+\put(3,99){\makebox(100,3)[l]{\textbf{Encoding: image and supplied annotation}}}
+\put(3,83){\framebox(25,12){\shortstack{Reference CT\\$x$ ($512\times512$)}}}
+\put(40,83){\framebox(30,12){\shortstack{Encoder\\$z=E(x-0.5)-\mu$}}}
+\put(82,83){\framebox(28,12){\shortstack{ROI gain + round\\$q=\mathrm{round}(g z)$}}}
+\put(122,83){\framebox(36,12){\shortstack{Range encoder\\Laplace model}}}
+\put(28,89){\vector(1,0){12}}
+\put(70,89){\vector(1,0){12}}
+\put(110,89){\vector(1,0){12}}
+\put(3,60){\framebox(25,12){\shortstack{ROI mask\\$m$}}}
+\put(40,60){\framebox(30,12){\shortstack{Coarse ROI map\\$\tilde m$}}}
+\put(28,66){\vector(1,0){12}}
+\put(70,66){\line(1,0){26}}
+\put(96,66){\circle*{1}}
+\put(96,66){\vector(0,1){17}}
+\put(74,75){\makebox(19,4)[r]{$s,r,\tilde m$}}
+\put(96,66){\line(1,0){18}}
+\put(114,66){\line(0,-1){16}}
+\put(114,50){\vector(1,0){8}}
+\put(98,69){\makebox(20,4)[l]{Packed map}}
+\put(140,83){\vector(0,-1){29}}
+\put(122,38){\framebox(36,16){\shortstack{Compressed \texttt{.roic} file\\Feature bits + map\\+ header and gains}}}
+\put(122,42){\line(-1,0){8}}
+\put(114,42){\line(0,-1){10}}
+\put(114,32){\line(-1,0){18}}
+\put(96,32){\vector(0,-1){5}}
+\put(77,34){\makebox(30,4)[r]{Stored map + gains}}
+\put(140,38){\vector(0,-1){11}}
+\put(3,15){\framebox(25,12){\shortstack{Reconstructed\\CT $\hat x$}}}
+\put(40,15){\framebox(30,12){\shortstack{Decoder\\$D$}}}
+\put(82,15){\framebox(28,12){\shortstack{Restore latent\\$q/g+\mu$}}}
+\put(122,15){\framebox(36,12){\shortstack{Range decoder\\Recover quantized $q$}}}
+\put(40,21){\vector(-1,0){12}}
+\put(82,21){\vector(-1,0){12}}
+\put(122,21){\vector(-1,0){12}}
+\put(3,7){\makebox(100,4)[l]{\textbf{Decoding: compressed file and matching checkpoint}}}
+\put(3,0){\makebox(155,5)[l]{Encoder/decoder weights and probability parameters come from a shared checkpoint.}}
+\end{picture}%
+}
+\endgroup
+\captionof{figure}{Implemented coding path for the ROI-priority variant. The coarse allocation
+map travels inside the file. Decoding uses the stored map, not a separate copy
+of the original annotation. Shared checkpoint bytes are reported separately.}
+\label{fig:codec-plan}
+\end{minipage}\par\medskip
+
+The centered latent is $z=E(x-0.5)-\mu$, where $\mu$ is a learned channel mean.
+For the ROI-priority variant, $16\times16$ max pooling reduces the mask to
+latent resolution, followed by $3\times3$ max pooling with stride 1 to add a
+one-cell margin. With the resulting mask $\tilde m$,
+\begin{equation}
+g=s\bigl[1+(r-1)\tilde m\bigr],\qquad
+q=\operatorname{round}(g z),\qquad
+\hat x=D(q/g+\mu).
+\label{eq:gains}
+\end{equation}
+Here $s$ is the base gain and $r$ is the ROI/background gain ratio. A ratio of
+4 makes the effective quantization step four times finer at marked latent
+locations; it does not imply four times as many ROI bits. For $r=1$, the map is
+zero and is omitted from the file. Output padding is cropped away after decoding.
+
+\subsection{Loss and training}
+Training replaces rounding with uniform noise in $[-\tfrac12,\tfrac12]$.
+If $u=gz$ plus that noise, the estimated bin probability is
+\[
+p_{b,c,v,w}=\max\{F(u_{b,c,v,w}+\tfrac12)
+                    -F(u_{b,c,v,w}-\tfrac12),2^{-24}\},
+\]
+where $F$ is the zero-mean Laplace CDF with channel scale
+$\bigl(\operatorname{softplus}(\ell_c)+0.11\bigr)g$.
+For batch size $B$ and input size $H\times W$,
+\begin{equation}
+\widehat R=-\frac{1}{BHW}\sum_{b,c,v,w}\log_2 p_{b,c,v,w},\qquad
+\mathcal L=\widehat R+\lambda
+\frac{\sum_i(1+\alpha m_i)(x_i-\hat x_i)^2}{\sum_i(1+\alpha m_i)}.
+\label{eq:loss}
+\end{equation}
+The sums in the distortion term cover batch pixels. $\widehat R$ is latent
+bits per input pixel; it excludes transmitted map/header bytes and finite-coder
+overhead. Distortion is normalized weighted MSE on $[0,1]$ values. Thus
+$\lambda=256$ scales the MSE term relative to latent bpp: an MSE increase of
+0.001 adds 0.256 to the objective. It does not specify a target bitrate.
+
+All variants use Adam at learning rate 0.001, batch size 32, 100 epochs,
+$128\times128$ crops, four samples per training image per epoch, $s=1$,
+gradient-norm clipping at 1, and seed 42. Each crop has probability 0.5 of using
+an ROI-focused position, with uniform positions otherwise; paired horizontal
+flips use probability 0.5. This sampler is shared by all variants, including
+the uniform learned control. Validation uses full slices and selects the
+lowest-loss checkpoint. Python, NumPy and PyTorch are seeded, cuDNN benchmarking
+is disabled and deterministic PyTorch algorithms are enabled. This does not
+guarantee identical results on other software or hardware.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Controlled variants and selected checkpoints. All runs use the same
+architecture, data, sampler and training budget. Times sum 100 recorded epoch intervals.}
+\label{tab:variants}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Variant & $\alpha$ & $r$ & Selected epoch & Total timed s \\
+\midrule
+Uniform learned & 0 & 1 & 98 & 346.6 \\
+ROI loss only & 32 & 1 & 97 & 353.2 \\
+ROI loss + gains & 32 & 4 & 97 & 440.8 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Compressed file and decoding}
+The stream contains the \code{ROIC} version-2 prefix, a little-endian 32-bit
+header length, a JSON header, the allocation map and range-coded latent symbols
+stored as little-endian uint32 words. The map is bit-packed
+and zlib-compressed. The header stores image/latent dimensions, gains, map
+length, a model digest and a payload checksum. The constriction range coder uses
+quantized Laplace probabilities on the integer alphabet $[-4095,4095]$; values
+outside it raise an error. Entropy parameters are computed on CPU using float64
+softplus, then rounded to float32, to keep the coding tables consistent across
+encoder and decoder devices. No original image, full-resolution mask or skip
+features are sent to the decoder.
+
+The decoder requires the file and matching shared checkpoint, whose digest is
+checked before reconstruction. The ROI checkpoint is 730,398 bytes and is
+reported separately from per-image bitrate. For small image collections this
+shared cost matters; the reported image-level advantage is not an end-to-end
+storage saving that includes model distribution. A saved separate-process demo
+produced a 4,389-byte stream: 265 header, 16 map and 4,108 entropy-coded bytes.
+
+\FloatBarrier
+\section{Experimental Setup}
+\label{sec:setup}
+\subsection{Dataset}
+We use public, de-identified CT images and official XML annotations from
+TCIA's LIDC-IDRI collection \citep{lidc2015data}. The final subset contains
+five slices per patient: 490 training slices from 98 patients, 105 validation
+slices from 21 patients and 105 test slices from another 21 patients. There is
+no patient overlap between splits.
+
+The expansion preserves the earlier 295 images and 59 patients' assignments,
+as well as the six pilot patients' assignments. Eligible CT series have polygons
+of at least three points on at least five distinct annotated slices; the first
+eligible series in lexicographic UID order is used. Initial patient selection
+shuffled sorted eligible IDs with seed 42. Expansion shuffled the remaining
+sorted IDs with seed 42 and filled the train/validation/test quotas in that order.
+One unavailable patient, LIDC-IDRI-0659, was excluded after recorded acquisition
+failures, without using quality results. Slices are sorted by annotated $z$
+position and SOP UID; five rounded, evenly spaced index positions are selected.
+Slice selection uses no randomness. Exact reproduction requires the cached
+series list, XML archive and protected selection plan, not just the seed.
+
+DICOM pixels are converted with RescaleSlope/RescaleIntercept, clipped to
+$[-1000,400]$ HU, linearly mapped to $[0,255]$ and rounded to uint8. Masks are
+the union of all reader/nodule polygon groups, with exclusions applied within
+each group before union. Pillow polygons are rasterized on the native DICOM
+grid, with $x$ as column and $y$ as row. Point-only small-nodule/non-nodule marks are excluded.
+This is an any-reader annotation mask, not consensus or a cancer label. DICOM
+identity, polygon bounds, nonempty masks and annotation--slice $z$ agreement
+within 0.05~mm are checked. All 700 rows passed the stored integrity checks.
+
+The collection lists images and annotations under
+\href{https://creativecommons.org/licenses/by/3.0/}{CC BY 3.0}. The examples
+are modified by windowing, cropping, overlays and compression. The required
+acknowledgement is included at the end. This experiment does not preserve the
+original DICOM precision/metadata or test diagnostic decisions.
+
+\subsection{Baselines}
+Uniform-quality JPEG2000 uses Pillow 11.3.0/OpenJPEG 2.5.3 with the irreversible
+transform, \code{quality_mode="rates"}, one quality layer and six resolution
+levels for the evaluated image size \citep{openjpeg}. The quality setting is
+global; this does not mean equal bytes are assigned to every pixel.
+The nominal-rate validation check is given in Appendix~\ref{sec:additional}.
+Our subset and preprocessing differ from published medical compression
+experiments, so we make no claim of reproducing their reported numerical scores.
+
+For every learned file, geometric search over the JPEG2000 reduction setting
+starts at 1 and 4096 and uses up to 18 interior steps. It retains the file with
+the smallest relative bpp error and stops early when that error is at most 2\%.
+Matching uses file size, without access to image-quality scores. All failures
+remain in the records. Full-set summaries show every image, while paired
+intervals exclude pairs outside the tolerance. The uniform-loss and ROI-loss-only
+learned variants provide additional controls (Table~\ref{tab:variants}).
+
+\subsection{Metrics \& Protocol}
+Bitrate is $\mathrm{bpp}=8N_{\mathrm{bytes}}/(HW)$ for the complete file,
+including metadata/header fields, checksums, allocation map and coded features.
+JPEG2000 uses the full JP2 size. Shared checkpoint bytes are excluded. Dataset
+bpp is total bits divided by total pixels.
+
+Both codecs reconstruct the same windowed 8-bit reference. Learned outputs
+are rounded and clipped to uint8, then both reference and reconstruction are divided
+by 255. For ROI mask $m$,
+\[
+\mathrm{MSE}_{\mathrm{ROI}}=
+\frac{\sum_i m_i(x_i-\hat x_i)^2}{\sum_i m_i},\qquad
+\mathrm{PSNR}_{\mathrm{ROI}}=-10\log_{10}(\mathrm{MSE}_{\mathrm{ROI}}).
+\]
+Global and background PSNR use all pixels and the complementary mask,
+respectively. PSNR has peak value 1; SSIM explicitly uses
+\code{data_range=1.0} and a $7\times7$ window. Regional SSIM averages the
+full-image SSIM map at valid interior centers in the region, so a window can
+cross a mask boundary. Empty regions are N/A and exact equality gives infinite
+PSNR; the reported summary values are finite.
+
+Image quality scores are averaged within each patient, then equally across
+patients. PSNR is not calculated by pooling MSEs before the logarithm. Paired
+learned-minus-JPEG2000 differences use matched image pairs, patient averages,
+10,000 patient-bootstrap resamples and seed 42; reported intervals are the
+2.5th and 97.5th percentiles. Intervals are pointwise, without a multiple-comparison
+adjustment across gains. Only one training seed was run. The four inference
+gains are $s\in\{0.5,1,2,4\}$ for every selected checkpoint.
+
+Configuration, data and the three checkpoints were frozen on 19 October 2026
+before test comparison. The test results were already inspected before M2;
+this final report consolidates that completed experiment. No settings or new
+models were selected from test scores during report preparation. Validation
+results remain separate in Appendix~\ref{sec:additional}.
+
+\subsection{Environment and reproducibility}
+The saved environment and local verification agree: Python 3.10.11,
+PyTorch 2.5.1+cu121, NumPy 2.2.6, Pillow 11.3.0, OpenJPEG 2.5.3,
+SciPy 1.15.3, scikit-image 0.25.2, Matplotlib 3.10.8, constriction 0.4.2,
+pydicom 3.0.1 and requests 2.32.5. Training used the local RTX 4090 Laptop GPU;
+the final comparison runs used CPU, with OMP/MKL thread limits of four.
+
+The local repository is
+\texttt{\mbox{Diagnostic-Region-Priority-Medical-Image-Compression}/\allowbreak{}\mbox{}}.
+It contains \texttt{\mbox{src}/\allowbreak{}\mbox{roi\_codec}/\allowbreak{}\mbox{}}, \texttt{\mbox{scripts}/\allowbreak{}\mbox{}}, root
+\texttt{\mbox{requirements.txt}} and \texttt{\mbox{pyproject.toml}}. Frozen settings and identities
+are in \texttt{\mbox{configs}/\allowbreak{}\mbox{experiments\_700.json}} and \texttt{\mbox{data}/\allowbreak{}\mbox{manifests}/\allowbreak{}\mbox{lidc\_700.json}}.
+The environment record is
+\texttt{results/\allowbreak{}dataset\_700/\allowbreak{}environment.json}.
+Appendix~\ref{sec:reproduction} gives the reproduction commands. These paths
+identify retained project files, not PDF attachments. Public repository access
+has not been verified, and a fresh independent environment installation has
+not been tested. The local environment reuses installed system-site packages.
+
+\FloatBarrier
+\section{Results}
+\label{sec:results}
+\subsection{Final test comparison}
+Table~\ref{tab:main} uses all 105 test slices from 21 patients. At gain 0.5,
+the ROI codec reaches 25.57~dB ROI-PSNR at 0.0828~bpp, compared with 23.00~dB
+for matched JPEG2000. Global PSNR is lower, at 28.23 rather than 28.49~dB.
+The full-set ROI means are nearly equal at gain 1. Increasing the gain further
+barely improves the learned ROI score, while JPEG2000 continues improving.
+
+\begin{table}[htbp]
+\centering\small\setlength{\tabcolsep}{4pt}
+\caption{Full-set test results. PSNR is in dB; each JPEG2000 row is matched to
+the ROI codec at that gain. Quality values weight patients equally.}
+\label{tab:main}
+\begin{tabular}{@{}rlrrrrr@{}}
+\toprule
+Gain & Method & bpp & ROI & Background & Global & ROI SSIM \\
+\midrule
+0.5 & JPEG2000 & 0.0828 & 23.00 & 28.50 & 28.49 & 0.801 \\
+0.5 & ROI codec & 0.0828 & 25.57 & 28.24 & 28.23 & 0.895 \\
+1 & JPEG2000 & 0.1378 & 26.34 & 30.93 & 30.92 & 0.901 \\
+1 & ROI codec & 0.1376 & 26.29 & 30.01 & 30.00 & 0.909 \\
+2 & JPEG2000 & 0.2302 & 29.35 & 33.35 & 33.35 & 0.947 \\
+2 & ROI codec & 0.2298 & 26.43 & 30.80 & 30.79 & 0.911 \\
+4 & JPEG2000 & 0.3700 & 32.34 & 35.87 & 35.86 & 0.970 \\
+4 & ROI codec & 0.3699 & 26.46 & 31.05 & 31.04 & 0.911 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:paired} reports uncertainty using only rate-matched pairs.
+All 105 pairs meet the tolerance at gain 0.5, giving a 2.57~dB ROI advantage
+with interval [1.60, 3.75]~dB and a 0.26~dB background cost. Gain 1 retains
+104 pairs; its $-0.04$~dB ROI difference and interval crossing zero do not show
+a clear advantage. Higher gains give negative ROI, background and global
+differences. Exclusions mean paired differences need not equal subtraction
+of the full-set means.
+Figure~\ref{fig:rd} shows all three learned variants against their respective
+matched baselines. Regional and global SSIM values are in Table~\ref{tab:ssim}.
+
+\begin{table}[htbp]
+\centering\small\setlength{\tabcolsep}{4pt}
+\caption{Paired test PSNR differences (ROI codec minus JPEG2000), in dB.
+All rows retain 21 patients. The interval is a patient-bootstrap 95\% interval for ROI-PSNR.}
+\label{tab:paired}
+\begin{tabular}{@{}rrrrrr@{}}
+\toprule
+Gain & Matched pairs & $\Delta$ROI & ROI interval & $\Delta$background & $\Delta$global \\
+\midrule
+0.5 & 105/105 & +2.57 & [+1.60, +3.75] & -0.26 & -0.26 \\
+1 & 104/105 & -0.04 & [-0.89, +0.87] & -0.92 & -0.92 \\
+2 & 105/105 & -2.92 & [-3.89, -1.91] & -2.56 & -2.56 \\
+4 & 105/105 & -5.89 & [-7.00, -4.73] & -4.81 & -4.82 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{test_rate_distortion.png}
+\caption{Test rate--distortion curves for ROI, background and global PSNR.
+Solid lines are the three learned variants; each dashed line is JPEG2000 matched
+to the learned variant of the same color. Dots are measured files; connecting
+lines guide the eye. The low-rate ROI improvement does not persist across the curve.}
+\label{fig:rd}
+\end{figure}
+
+\subsection{Ablation Studies}
+\label{sec:ablation}
+The uniform model uses $\alpha=0,r=1$; ROI loss alone changes $\alpha$ to 32;
+spatial allocation then changes $r$ to 4 with the same loss weight. Architecture,
+patient split, sampler, seed and epoch budget are held fixed. Since the variants
+produce different bpp at the same gain, Table~\ref{tab:ablation} linearly
+interpolates within their overlapping dataset-average bpp range. It is one
+of four saved interpolation points, not a new encoding at an exact per-image rate.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Allocation ablation at 0.2635 average bpp on the test set.
+All values are interpolated PSNR in dB.}
+\label{tab:ablation}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Variant & ROI & Background & Global \\
+\midrule
+Uniform learned & 25.64 & 31.47 & 31.46 \\
+ROI loss only & 25.75 & 30.88 & 30.87 \\
+ROI loss + gains & 26.44 & 30.86 & 30.85 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+At this point, loss weighting adds about 0.11~dB ROI-PSNR over the uniform
+model, and spatial gains add another 0.69~dB. The uniform model still has
+better background and global PSNR. The controls support an allocation effect
+within this architecture, but one seed and interpolation do not establish its
+size across new training runs. Appendix~\ref{sec:additional} also shows the
+measured gain-1 controls against their own matched JPEG2000 baselines.
+
+\FloatBarrier
+\subsection{Successful and unsuccessful examples}
+Figure~\ref{fig:cases} uses gain 0.5 and ranks the 105 eligible test cases by
+image-wise ROI-PSNR difference. It shows the worst, middle-ranked and best cases,
+with identical crops and display scale within each row. This deliberately shows
+the range of outcomes, rather than a random sample. Case A loses ROI quality
+despite prioritization; Case C's large improvement concerns only 12 mask pixels.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth,height=.63\textheight,keepaspectratio]{test_qualitative_examples.png}
+\caption{Decoded test ROI crops with a 16-pixel context margin and fixed
+0--255 display range. Green contours mark the supplied mask.
+A: LIDC-IDRI-0863, 22 ROI pixels, -4.67~dB ROI difference.
+B: LIDC-IDRI-0228, 160 pixels, +1.80~dB.
+C: LIDC-IDRI-0955, 12 pixels, +19.91~dB.
+These image-wise differences do not establish diagnostic equivalence.}
+\label{fig:cases}
+\end{figure}
+
+\begin{table}[htbp]
+\centering\small
+\caption{Test ROI-size analysis at gain 0.5, using all matched cases.
+Differences are descriptive image-level means in dB, not patient-bootstrap
+estimates; patients can appear in more than one area group.}
+\label{tab:strata}
+\begin{tabular}{@{}rrrrr@{}}
+\toprule
+ROI pixels & Images & Patients & Mean $\Delta$ROI & Mean $\Delta$background \\
+\midrule
+$<64$ & 45 & 15 & +2.98 & -0.12 \\
+64--255 & 39 & 18 & +2.57 & -0.33 \\
+$\geq256$ & 21 & 8 & +1.68 & -0.45 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The average ROI gain is positive in all three size groups, but the examples
+show that individual cases can still lose quality. Tiny masks are sensitive
+to a few pixel errors and can produce very large PSNR differences. The size
+groups are descriptive and share patients, so they cannot be treated as
+independent tests of clinical benefit.
+
+\subsection{Compute and storage cost}
+The times in Table~\ref{tab:variants} total all 100 epoch intervals, including
+training, crop/data iteration, device transfers, optimization and full-slice
+validation. Model/optimizer initialization, image preloading, preprocessing,
+checkpoint/history writes and final compression evaluation are outside those
+intervals. Table~\ref{tab:timing} reports saved CPU per-image timings at the
+lowest gain. These were not collected as an isolated speed benchmark; some
+comparison work overlapped training.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Recorded test CPU timings at gain 0.5 (ms per image, averaged within
+patients then across patients). JPEG2000 encode time is the selected encoding
+call, \emph{not} the complete rate-search time.}
+\label{tab:timing}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Method & Encode ms & Decode ms \\
+\midrule
+JPEG2000 & 36.5 & 4.2 \\
+ROI codec & 26.6 & 42.0 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Learned timing includes transform, map handling, model-digest checks and range
+coding/decoding. Image loading, output rounding and quality evaluation are
+outside those intervals. The scope of JPEG2000 timing differs, so these figures
+describe the recorded workflow and do not establish a speed advantage. The
+extra shared checkpoint cost also prevents interpreting image bpp alone as
+complete deployment storage.
+
+\FloatBarrier
+\section{Discussion \& Limitations}
+\label{sec:discussion}
+The main result is consistent across validation and test: the ROI-priority
+variant helps at the lowest tested rate, is roughly level with JPEG2000 at
+gain 1 and loses at the higher gains. The learned controls and background
+scores show why regional and global quality need separate reporting. A better
+ROI score can be useful for the stated reconstruction objective even while
+global PSNR decreases.
+
+The learned ROI curve levels off near 26.5~dB. Limited transform capacity,
+factorized entropy coding and inference gains outside the training value are
+possible contributors, but the current experiments do not isolate a cause.
+In particular, the three-variant ablation changes trained models, not just a
+single decoder switch, and the gain sweep is not multi-rate training.
+
+The subset is small, restricted to polygon-annotated slices and drawn from
+one collection. Adjacent slices within a patient are correlated; patient-level
+splits and aggregation address leakage and weighting, but do not make the
+sample representative of all scans. Reader-union masks, a fixed intensity
+window and 8-bit reconstruction each narrow the task. The method assumes an
+annotation at the encoder and may prioritize an imperfect ROI.
+
+One seed and model configuration were studied. The intervals describe patient
+variation, not uncertainty from retraining. Regional SSIM can include background,
+and neither SSIM nor PSNR establishes diagnostic equivalence. The inspected test
+set cannot serve as an unseen benchmark for later tuning. Stronger entropy
+modeling, multi-rate training, repeated seeds and new patients are useful future
+experiments, with benefits still to be measured.
+
+\section{Conclusion}
+\label{sec:conclusion}
+We built a complete mask-guided learned codec and compared its real files with
+rate-matched JPEG2000. On the test set it improves ROI-PSNR by 2.57~dB near
+0.083~bpp at a background cost of about 0.26~dB, but JPEG2000 is better at
+higher rates. The ablation supports the value of spatial allocation within
+this small model, while leaving clear limits on generalization and clinical
+interpretation. Further work should first test repeated training runs and
+better rate modeling on a separate patient set.
+
+\section*{Individual Contributions}
+\label{sec:contributions}
+Following the M1/M2 allocation, \textbf{Mohamed Tawfik Elkholy (2600304)} is the
+data and codec lead, covering dataset/mask preparation, the model and bitstream.
+\textbf{Tasneem Galal Habbk (2600290)} is the baseline and evaluation lead,
+covering JPEG2000, regional metrics, uncertainty analysis and result presentation.
+Both reviewed the methodology and results.
+
+\paragraph{Dataset acknowledgement.}
+The required LIDC-IDRI attribution is reproduced below \citep{lidc2015data}.
+\begin{quote}
+The authors acknowledge the National Cancer Institute and the Foundation for the
+National Institutes of Health, and their critical role in the creation of the
+free publicly available LIDC/IDRI Database used in this study.
+\end{quote}
+
+\FloatBarrier
+\begingroup\small
+\setlength{\bibsep}{4pt}
+\begin{thebibliography}{6}
+\bibitem[Dai(2025)]{dai2025medical}
+Fan Dai. 2025.
+\newblock \emph{Deep learning based medical image compression using cross attention learning and wavelet transform}.
+\newblock Scientific Reports, 15, article 40008.
+\newblock \url{https://doi.org/10.1038/s41598-025-23582-y}.
+
+\bibitem[Kao et~al.(2023)]{kao2023roi}
+Chia-Hao Kao, Ying-Chieh Weng, Yi-Hsin Chen, Wei-Chen Chiu, Wen-Hsiao Peng. 2023.
+\newblock \emph{Transformer-based Variable-rate Image Compression with Region-of-interest Control}.
+\newblock IEEE ICIP 2023; author manuscript arXiv:2305.10807.
+\newblock \url{https://arxiv.org/abs/2305.10807}.
+
+\bibitem[Kamisli et~al.(2024)]{kamisli2024variablerate}
+Fatih Kamisli, Fabien Racap{\'e}, Hyomin Choi. 2024.
+\newblock \emph{Variable-Rate Learned Image Compression with Multi-Objective Optimization and Quantization-Reconstruction Offsets}.
+\newblock In \emph{2024 Data Compression Conference (DCC)}, pp.~193--202. IEEE.
+\newblock \url{https://doi.org/10.1109/DCC58796.2024.00027}.
+
+\bibitem[Jiang et~al.(2023)]{jiang2023mlic}
+Wei Jiang, Jiayu Yang, Yongqi Zhai, Peirong Ning, Feng Gao, Ronggang Wang. 2023.
+\newblock \emph{{MLIC}: Multi-Reference Entropy Model for Learned Image Compression}.
+\newblock In \emph{Proceedings of the 31st ACM International Conference on Multimedia}, pp.~7618--7627. Association for Computing Machinery.
+\newblock \url{https://doi.org/10.1145/3581783.3611694}.
+
+\bibitem[Armato III et~al.(2015)]{lidc2015data}
+Samuel G. Armato III et~al. 2015.
+\newblock \emph{Data From {LIDC-IDRI}}.
+\newblock The Cancer Imaging Archive. Dataset, CC BY 3.0.
+\newblock \url{https://doi.org/10.7937/K9/TCIA.2015.LO9QL9SX}.
+
+\bibitem[OpenJPEG contributors(2026)]{openjpeg}
+{OpenJPEG contributors}. 2026.
+\newblock \emph{{OpenJPEG}: Open-source JPEG 2000 codec}.
+\newblock Software used through Pillow 11.3.0; accessed 19 October 2026.
+\newblock \url{https://www.openjpeg.org/}.
+\end{thebibliography}
+\endgroup
+
+\appendix
+\section{Additional Results}
+\label{sec:additional}
+\begin{table}[htbp]
+\centering\small
+\caption{Validation results for the ROI codec versus matched JPEG2000.
+The interval is for paired ROI-PSNR differences in dB, using 21 patients.}
+\label{tab:validation}
+\begin{tabular}{@{}rrrrrr@{}}
+\toprule
+Gain & ROI-codec bpp & JP2 bpp & Pairs & $\Delta$ROI & 95\% interval \\
+\midrule
+0.5 & 0.0822 & 0.0822 & 104/105 & +3.18 & [+2.21, +4.26] \\
+1 & 0.1369 & 0.1369 & 103/105 & -0.00 & [-0.92, +0.93] \\
+2 & 0.2288 & 0.2290 & 105/105 & -3.19 & [-4.05, -2.27] \\
+4 & 0.3688 & 0.3681 & 105/105 & -6.81 & [-7.89, -5.76] \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering\small\setlength{\tabcolsep}{4pt}
+\caption{Measured test controls at the pre-specified gain 1. Each variant has
+its own matched JPEG2000 files; rates differ between learned variants.
+The final two columns use only matched pairs.}
+\label{tab:controls}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Variant & bpp & ROI & JP2 ROI & Paired $\Delta$ROI & 95\% interval \\
+\midrule
+Uniform learned & 0.1360 & 24.47 & 26.31 & -1.76 & [-2.41, -1.07] \\
+ROI loss only & 0.1514 & 24.84 & 26.77 & -1.93 & [-2.56, -1.26] \\
+ROI loss + gains & 0.1376 & 26.29 & 26.34 & -0.04 & [-0.89, +0.87] \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering\small
+\caption{Full-set test SSIM for the ROI codec (R) and its matched JPEG2000 (J).
+All quality values are equally weighted patient means.}
+\label{tab:ssim}
+\begin{tabular}{@{}rrrrrrr@{}}
+\toprule
+Gain & ROI R & ROI J & Background R & Background J & Global R & Global J \\
+\midrule
+0.5 & 0.895 & 0.801 & 0.738 & 0.720 & 0.738 & 0.720 \\
+1 & 0.909 & 0.901 & 0.766 & 0.786 & 0.766 & 0.786 \\
+2 & 0.911 & 0.947 & 0.784 & 0.842 & 0.784 & 0.842 \\
+4 & 0.911 & 0.970 & 0.789 & 0.887 & 0.789 & 0.887 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering\small
+\caption{Separate nominal-rate JPEG2000 validation check (105 slices,
+21 patients). These are validation measurements on this subset, not a
+published-paper reproduction.}
+\label{tab:baseline}
+\begin{tabular}{@{}rrrrr@{}}
+\toprule
+Target bpp & Actual bpp & ROI PSNR & Global PSNR & Global SSIM \\
+\midrule
+0.125 & 0.1247 & 25.64 & 31.21 & 0.793 \\
+0.250 & 0.2507 & 30.11 & 34.87 & 0.872 \\
+0.500 & 0.5035 & 35.83 & 38.87 & 0.931 \\
+1.000 & 0.9971 & 42.17 & 43.42 & 0.970 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\FloatBarrier\clearpage
+\section{Reproduction Notes}
+\label{sec:reproduction}
+\noindent\begin{tabularx}{\linewidth}{@{}lX@{}}
+Configuration & \code{configs/experiments_700.json} \\
+Manifest & \code{data/manifests/lidc_700.json} \\
+Checkpoints & \code{outputs/dataset_700/training/{variant}/best.pt} \\
+Run records & \code{outputs/dataset_700/} \\
+Summaries & \code{results/dataset_700/} \\
+\end{tabularx}
+
+\par\noindent\begin{minipage}{\linewidth}
+The manifest SHA-256 is
+\begin{center}\footnotesize\ttfamily
+7d812504bcded2dc7fd8d9e0b0238082ff9d418ad16404514133b1115343197e
+\end{center}
+\end{minipage}\par
+The local report audit checked all 700 source/image/mask triples, the 15
+pre-test freeze hashes against the preserved original source, validation/test
+summary calculations, paired intervals,
+interpolation and saved file byte sizes. Selected qualitative cases were decoded
+from existing streams. The submission code was refactored after the
+experiments, without changing the numerical codec implementation or recorded
+measurements.
+These checks do not constitute independent retraining.
+
+Create and activate a Python 3.10.11 environment, then run the following commands
+from the repository root. The probe obtains the official annotation archive
+and provenance records; its dataset terms must be followed.
+Use fresh reproduction directories as shown below. Existing training/evaluation
+records are protected against accidental replacement. CPU is the command-line
+default; the recorded training used CUDA.
+\begingroup\footnotesize
+\begin{verbatim}
+python -m pip install "setuptools>=68" wheel
+python -m pip install torch==2.5.1+cu121 \
+    --index-url https://download.pytorch.org/whl/cu121
+python -m pip install -r requirements.txt
+python -m pip install --no-deps --no-build-isolation -e .
+python scripts/probe_data_access.py
+python scripts/reproduce_data.py --manifest data/manifests/lidc_700.json
+python scripts/run_experiments.py --config configs/experiments_700.json \
+    --stage train --device cuda --output-root outputs/reproduction
+python scripts/run_experiments.py --config configs/experiments_700.json \
+    --stage val --device cpu --output-root outputs/reproduction
+python scripts/analyze_results.py --runs-root outputs/reproduction \
+    --output results/reproduction --split val
+python scripts/freeze_protocol.py --config configs/experiments_700.json \
+    --manifest data/manifests/lidc_700.json --method docs/DATASET_700.md \
+    --runs-root outputs/reproduction --output results/reproduction/protocol_freeze.json
+python scripts/run_experiments.py --config configs/experiments_700.json \
+    --stage test --device cpu --output-root outputs/reproduction
+python scripts/analyze_results.py --runs-root outputs/reproduction \
+    --output results/reproduction --split test
+python scripts/failure_analysis.py --manifest data/manifests/lidc_700.json \
+    --runs-root outputs/reproduction --output results/reproduction --split test
+python scripts/demo.py
+\end{verbatim}
+\endgroup
+The wrapped commands use shell continuation for readability (\texttt{\textbackslash}
+on Unix shells; a backtick in PowerShell). The experiment used the CUDA 12.1
+build of PyTorch; an appropriate build and driver must be installed for the
+target machine. Install pytest 8.3.3 separately if engineering tests are needed.
+The commands describe reproduction of the workflow. A clean installation and
+independent reproduction have not been demonstrated.
+
+\end{document}

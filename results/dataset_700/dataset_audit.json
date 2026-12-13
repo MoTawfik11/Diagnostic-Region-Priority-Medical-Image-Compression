@@ -1,0 +1,23 @@
+{
+  "images": 700,
+  "subjects": 140,
+  "errors": [],
+  "splits": {
+    "train": {
+      "images": 490,
+      "subjects": 98
+    },
+    "val": {
+      "images": 105,
+      "subjects": 21
+    },
+    "test": {
+      "images": 105,
+      "subjects": 21
+    }
+  },
+  "roi_fraction_min": 1.9073486328125e-05,
+  "roi_fraction_max": 0.0074005126953125,
+  "roi_rule": "union of reader/nodule polygons after within-nodule exclusions; not consensus",
+  "manifest_sha256": "7d812504bcded2dc7fd8d9e0b0238082ff9d418ad16404514133b1115343197e"
+}

@@ -1,0 +1,17 @@
+{
+  "python": "3.10.11",
+  "platform": "Windows-10-10.0.26300-SP0",
+  "packages": {
+    "torch": "2.5.1+cu121",
+    "numpy": "2.2.6",
+    "Pillow": "11.3.0",
+    "scipy": "1.15.3",
+    "scikit-image": "0.25.2",
+    "matplotlib": "3.10.8",
+    "constriction": "0.4.2",
+    "pydicom": "3.0.1",
+    "requests": "2.32.5"
+  },
+  "openjpeg": "2.5.3",
+  "note": "Local venv reuses installed system-site PyTorch stack; CUDA execution verified separately"
+}

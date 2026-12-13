@@ -1,0 +1,10 @@
+{
+  "checkpoint": "outputs/dataset_700/training/roi_loss/best.pt",
+  "checkpoint_sha256": "7c9a1150a03790b8f2ce2c2adfdf0d030c98573ba5bee1737d524a54d427bfb9",
+  "manifest_sha256": "7d812504bcded2dc7fd8d9e0b0238082ff9d418ad16404514133b1115343197e",
+  "parameter_count": 181137,
+  "checkpoint_bytes": 730398,
+  "device": "cpu",
+  "roi_ratio": 1.0,
+  "peak_cuda_bytes": null
+}

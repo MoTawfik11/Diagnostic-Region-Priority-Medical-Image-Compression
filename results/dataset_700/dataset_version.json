@@ -1,0 +1,11 @@
+{
+  "manifest": "data/manifests/lidc_700.json",
+  "manifest_sha256": "7d812504bcded2dc7fd8d9e0b0238082ff9d418ad16404514133b1115343197e",
+  "images": 700,
+  "subjects": 140,
+  "parent_manifest": "data/manifests/lidc.json",
+  "parent_manifest_sha256": "ae354b0e68337d95fbe0052a6af83739e0cae249f09fd81e88a455f3e51e5085",
+  "original_records_preserved": 295,
+  "new_images": 405,
+  "request_errors": 0
+}

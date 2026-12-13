@@ -1,0 +1,21 @@
+{
+  "seed": 42,
+  "manifest": "data/manifests/lidc_700.json",
+  "output_root": "outputs/dataset_700",
+  "width": 32,
+  "latent_channels": 48,
+  "crop": 128,
+  "batch_size": 32,
+  "samples_per_image": 4,
+  "epochs": 100,
+  "learning_rate": 0.001,
+  "lambda": 256,
+  "base_gain": 1.0,
+  "evaluation_gains": [0.5, 1.0, 2.0, 4.0],
+  "variants": [
+    {"name": "uniform", "alpha": 0, "roi_ratio": 1},
+    {"name": "roi_loss", "alpha": 32, "roi_ratio": 1},
+    {"name": "roi_gain", "alpha": 32, "roi_ratio": 4}
+  ],
+  "note": "Expanded dataset run; existing patient splits and eligible pilot assignments remain fixed. All three variants use the same batch-32, 100-epoch budget. Historical 295-image outputs are preserved."
+}

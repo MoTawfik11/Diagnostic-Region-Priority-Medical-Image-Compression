@@ -1,0 +1,471 @@
+{
+  "root": "../..",
+  "collection": "LIDC-IDRI",
+  "dataset_doi": "10.7937/K9/TCIA.2015.LO9QL9SX",
+  "license": "CC BY 3.0",
+  "accessed_utc": "2026-10-19T07:02:12.660968+00:00",
+  "seed": 42,
+  "hu_bounds": [
+    -1000,
+    400
+  ],
+  "bit_depth": 8,
+  "roi_rule": "union of reader/nodule polygons after within-nodule exclusions; not consensus",
+  "selection": "seeded subject sample; one eligible series/subject; evenly spaced annotated slice positions",
+  "annotation_archive_sha256": "644557a3aa305602609c718b0cae33a93be762e8901a80bcd9df735b0ec6ab90",
+  "requested_subjects": 6,
+  "requested_slices_per_subject": 3,
+  "images": [
+    {
+      "id": "LIDC-IDRI-0099_321091377372835728658411727419",
+      "subject_id": "LIDC-IDRI-0099",
+      "series_uid": "1.3.6.1.4.1.14519.5.2.1.6279.6001.931383239747372227838946053237",
+      "sop_uid": "1.3.6.1.4.1.14519.5.2.1.6279.6001.321091377372835728658411727419",
+      "annotation_xml": "tcia-lidc-xml/185/266.xml",
+      "split": "val",
+      "image": "data/processed/images/LIDC-IDRI-0099_321091377372835728658411727419.png",
+      "mask": "data/processed/masks/LIDC-IDRI-0099_321091377372835728658411727419.png",
+      "source_dicom": "data/raw/dicom/LIDC-IDRI-0099_321091377372835728658411727419.dcm",
+      "source_sha256": "58668c6cadcd6150ea46c7f78572154ce7bc6a6662d2b995604981311c2161f5",
+      "image_sha256": "a92de48bde30008bb605fb5aae7447c6574b400d0e7d265eb3a8f0377605f649",
+      "mask_sha256": "e3e332afa0e1993a72ca50a3039f6ece541794b25d8736248851de3c4418ae3c",
+      "shape": [
+        512,
+        512
+      ],
+      "roi_pixels": 79,
+      "contour_count": 1,
+      "pixel_spacing": [
+        0.78125,
+        0.78125
+      ],
+      "z": -186.0
+    },
+    {
+      "id": "LIDC-IDRI-0099_517264479251560867427026422291",
+      "subject_id": "LIDC-IDRI-0099",
+      "series_uid": "1.3.6.1.4.1.14519.5.2.1.6279.6001.931383239747372227838946053237",
+      "sop_uid": "1.3.6.1.4.1.14519.5.2.1.6279.6001.517264479251560867427026422291",
+      "annotation_xml": "tcia-lidc-xml/185/266.xml",
+      "split": "val",
+      "image": "data/processed/images/LIDC-IDRI-0099_517264479251560867427026422291.png",
+      "mask": "data/processed/masks/LIDC-IDRI-0099_517264479251560867427026422291.png",
+      "source_dicom": "data/raw/dicom/LIDC-IDRI-0099_517264479251560867427026422291.dcm",
+      "source_sha256": "0893b007f34f5c9f41789760c8fbd8d61f2e4a4178b329a06a5eeff27471eec9",
+      "image_sha256": "9648727d66abd203833548c6d4ed7578c3a735f82e110ca4ce9cbc4c055f17e1",
+      "mask_sha256": "012c83deffaebdbd25fd901f4b7a4127795ae9edc12b72a1514e0b980868a053",
+      "shape": [
+        512,
+        512
+      ],
+      "roi_pixels": 69,
+      "contour_count": 1,
+      "pixel_spacing": [
+        0.78125,
+        0.78125
+      ],
+      "z": -129.75
+    },
+    {
+      "id": "LIDC-IDRI-0099_683486921645758884091604665616",
+      "subject_id": "LIDC-IDRI-0099",
+      "series_uid": "1.3.6.1.4.1.14519.5.2.1.6279.6001.931383239747372227838946053237",
+      "sop_uid": "1.3.6.1.4.1.14519.5.2.1.6279.6001.683486921645758884091604665616",
+      "annotation_xml": "tcia-lidc-xml/185/266.xml",
+      "split": "val",
+      "image": "data/processed/images/LIDC-IDRI-0099_683486921645758884091604665616.png",
+      "mask": "data/processed/masks/LIDC-IDRI-0099_683486921645758884091604665616.png",
+      "source_dicom": "data/raw/dicom/LIDC-IDRI-0099_683486921645758884091604665616.dcm",
+      "source_sha256": "1a4331a145597eaf7a8d89cd4f226e8d4f77d1f43e01726201ca786dfcb8bf32",
+      "image_sha256": "7d9dac02e1e587604e79dabfbdace85293784fa451aa2a69f9e03531f5453d17",
+      "mask_sha256": "c481b1615bed102b6f88d16277205c502f2425f7347b5a13272058d7c1683255",
+      "shape": [
+        512,
+        512
+      ],
+      "roi_pixels": 32,
+      "contour_count": 1,
+      "pixel_spacing": [
+        0.78125,
+        0.78125
+      ],
+      "z": -199.75
+    },
+    {
+      "id": "LIDC-IDRI-0188_118395817827705582426142848558",
+      "subject_id": "LIDC-IDRI-0188",
+      "series_uid": "1.3.6.1.4.1.14519.5.2.1.6279.6001.616033753016904899083676284739",
+      "sop_uid": "1.3.6.1.4.1.14519.5.2.1.6279.6001.118395817827705582426142848558",
+      "annotation_xml": "tcia-lidc-xml/186/130.xml",
+      "split": "train",
+      "image": "data/processed/images/LIDC-IDRI-0188_118395817827705582426142848558.png",
+      "mask": "data/processed/masks/LIDC-IDRI-0188_118395817827705582426142848558.png",
+      "source_dicom": "data/raw/dicom/LIDC-IDRI-0188_118395817827705582426142848558.dcm",
+      "source_sha256": "b145b3d3c73bbae4efdc812a89c21bc814fa0784cd83c3d50f086908e54bee77",
+      "image_sha256": "af49dd7f4766c0a86645281e4c74490a2371ae43668d69a4a2f2c3829197877d",
+      "mask_sha256": "89dbc28d3a16fff5dfaf6e0bed69c839fe6d2d319de5711bc1d643a441bddd6d",
+      "shape": [
+        512,
+        512
+      ],
+      "roi_pixels": 348,
+      "contour_count": 5,
+      "pixel_spacing": [
+        0.703125,
+        0.703125
+      ],
+      "z": -164.415009
+    },
+    {
+      "id": "LIDC-IDRI-0188_147658173129974192071716806696",
+      "subject_id": "LIDC-IDRI-0188",
+      "series_uid": "1.3.6.1.4.1.14519.5.2.1.6279.6001.616033753016904899083676284739",
+      "sop_uid": "1.3.6.1.4.1.14519.5.2.1.6279.6001.147658173129974192071716806696",
+      "annotation_xml": "tcia-lidc-xml/186/130.xml",
+      "split": "train",
+      "image": "data/processed/images/LIDC-IDRI-0188_147658173129974192071716806696.png",
+      "mask": "data/processed/masks/LIDC-IDRI-0188_147658173129974192071716806696.png",
+      "source_dicom": "data/raw/dicom/LIDC-IDRI-0188_147658173129974192071716806696.dcm",
+      "source_sha256": "473212e8cfa6431212de347b646c244d0a06a6c917bd5863e4ee25864b1ae2db",
+      "image_sha256": "2664d1e6dd0214a6a82c2144b2cc62a70d04a4c858e21ba68d5363abf46db7c6",
+      "mask_sha256": "90f320fac632259d9da6f8e319e9b5f9d5fb0b8b82fa504ae2ae13c155cfb4bd",
+      "shape": [
+        512,
+        512
+      ],
+      "roi_pixels": 38,
+      "contour_count": 1,
+      "pixel_spacing": [
+        0.703125,
+        0.703125
+      ],
+      "z": -91.915001
+    },
+    {
+      "id": "LIDC-IDRI-0188_259924858032149708777512174781",
+      "subject_id": "LIDC-IDRI-0188",
+      "series_uid": "1.3.6.1.4.1.14519.5.2.1.6279.6001.616033753016904899083676284739",
+      "sop_uid": "1.3.6.1.4.1.14519.5.2.1.6279.6001.259924858032149708777512174781",
+      "annotation_xml": "tcia-lidc-xml/186/130.xml",
+      "split": "train",
+      "image": "data/processed/images/LIDC-IDRI-0188_259924858032149708777512174781.png",
+      "mask": "data/processed/masks/LIDC-IDRI-0188_259924858032149708777512174781.png",
+      "source_dicom": "data/raw/dicom/LIDC-IDRI-0188_259924858032149708777512174781.dcm",
+      "source_sha256": "4b502fa35801b47d522fb0f69f25833f1436e9ac09626d0a058688bc28bc8d7e",
+      "image_sha256": "e856aa78207e84698dc346f6e3b4db38955837784fbe946e586c5c0993651bff",
+      "mask_sha256": "55ce85bd533ddfaccebf5ceabc314a82f95ce04438a625d084c34daff1b4d918",
+      "shape": [
+        512,
+        512
+      ],
+      "roi_pixels": 32,
+      "contour_count": 1,
+      "pixel_spacing": [
+        0.703125,
+        0.703125
+      ],
+      "z": -194.415009
+    },
+    {
+      "id": "LIDC-IDRI-0359_227671285171216635978436297154",
+      "subject_id": "LIDC-IDRI-0359",
+      "series_uid": "1.3.6.1.4.1.14519.5.2.1.6279.6001.292868422368935585625620199750",
+      "sop_uid": "1.3.6.1.4.1.14519.5.2.1.6279.6001.227671285171216635978436297154",
+      "annotation_xml": "tcia-lidc-xml/187/101.xml",
+      "split": "train",
+      "image": "data/processed/images/LIDC-IDRI-0359_227671285171216635978436297154.png",
+      "mask": "data/processed/masks/LIDC-IDRI-0359_227671285171216635978436297154.png",
+      "source_dicom": "data/raw/dicom/LIDC-IDRI-0359_227671285171216635978436297154.dcm",
+      "source_sha256": "009e12182d8cdf448ac27d11c5188870d657b8f4aeb661f1a819dd0adb3d1099",
+      "image_sha256": "e1bc8184bd496b7f485a9bdaf3e5a40e7bc0277d7ba77147234eadd2ef34eca3",
+      "mask_sha256": "bb61db639215856a6ab7ddb504f028c69d4def092926dfed13ff86ef1a14924d",
+      "shape": [
+        512,
+        512
+      ],
+      "roi_pixels": 129,
+      "contour_count": 4,
+      "pixel_spacing": [
+        0.613,
+        0.613
+      ],
+      "z": 1620.0
+    },
+    {
+      "id": "LIDC-IDRI-0359_340179433769797912806426738608",
+      "subject_id": "LIDC-IDRI-0359",
+      "series_uid": "1.3.6.1.4.1.14519.5.2.1.6279.6001.292868422368935585625620199750",
+      "sop_uid": "1.3.6.1.4.1.14519.5.2.1.6279.6001.340179433769797912806426738608",
+      "annotation_xml": "tcia-lidc-xml/187/101.xml",
+      "split": "train",
+      "image": "data/processed/images/LIDC-IDRI-0359_340179433769797912806426738608.png",
+      "mask": "data/processed/masks/LIDC-IDRI-0359_340179433769797912806426738608.png",
+      "source_dicom": "data/raw/dicom/LIDC-IDRI-0359_340179433769797912806426738608.dcm",
+      "source_sha256": "de57313d5d33d7485f7e5361a57a377d69c1e8f627bad5c73bb984b41711a56c",
+      "image_sha256": "d8f0b640d3f4c9ed0a0ef06fdf4b3aba2a982943d12c490aa00b2c6d6f1403e2",
+      "mask_sha256": "a88221023cee496224d4f17a8bdd15fef5b60e5333a6eba074c89cb158e2409e",
+      "shape": [
+        512,
+        512
+      ],
+      "roi_pixels": 125,
+      "contour_count": 2,
+      "pixel_spacing": [
+        0.613,
+        0.613
+      ],
+      "z": 1449.0
+    },
+    {
+      "id": "LIDC-IDRI-0359_814006051029664012444407272196",
+      "subject_id": "LIDC-IDRI-0359",
+      "series_uid": "1.3.6.1.4.1.14519.5.2.1.6279.6001.292868422368935585625620199750",
+      "sop_uid": "1.3.6.1.4.1.14519.5.2.1.6279.6001.814006051029664012444407272196",
+      "annotation_xml": "tcia-lidc-xml/187/101.xml",
+      "split": "train",
+      "image": "data/processed/images/LIDC-IDRI-0359_814006051029664012444407272196.png",
+      "mask": "data/processed/masks/LIDC-IDRI-0359_814006051029664012444407272196.png",
+      "source_dicom": "data/raw/dicom/LIDC-IDRI-0359_814006051029664012444407272196.dcm",
+      "source_sha256": "532da35800ea88eae5405550f26de80aa52e3c9a999302be91906deaf182e18b",
+      "image_sha256": "e8eb358ba7355b1a1720397f6cabbc8096a9d63a5b0a502199bf1174a29bb5d5",
+      "mask_sha256": "32a97e0bce291e9fd5092634464839c561041c05e2b193f8fd60c16fac47a8c3",
+      "shape": [
+        512,
+        512
+      ],
+      "roi_pixels": 130,
+      "contour_count": 4,
+      "pixel_spacing": [
+        0.613,
+        0.613
+      ],
+      "z": 1629.0
+    },
+    {
+      "id": "LIDC-IDRI-0474_119485371290640182907754935759",
+      "subject_id": "LIDC-IDRI-0474",
+      "series_uid": "1.3.6.1.4.1.14519.5.2.1.6279.6001.969607480572818589276327766720",
+      "sop_uid": "1.3.6.1.4.1.14519.5.2.1.6279.6001.119485371290640182907754935759",
+      "annotation_xml": "tcia-lidc-xml/187/218.xml",
+      "split": "train",
+      "image": "data/processed/images/LIDC-IDRI-0474_119485371290640182907754935759.png",
+      "mask": "data/processed/masks/LIDC-IDRI-0474_119485371290640182907754935759.png",
+      "source_dicom": "data/raw/dicom/LIDC-IDRI-0474_119485371290640182907754935759.dcm",
+      "source_sha256": "efe567b549803b033def80e7566e8f008325afa722b81d13704704509b7fd343",
+      "image_sha256": "e4ef735ec3c6edbb32790a63c659f7d4d3ab33897e0437f8118fa550ba51a89a",
+      "mask_sha256": "1c2fe5989f60c748711254318e1ba368c26bc99b855ea7ffa5d5046afc112e54",
+      "shape": [
+        512,
+        512
+      ],
+      "roi_pixels": 50,
+      "contour_count": 1,
+      "pixel_spacing": [
+        0.642578125,
+        0.642578125
+      ],
+      "z": -102.9
+    },
+    {
+      "id": "LIDC-IDRI-0474_243532781755786356271428383793",
+      "subject_id": "LIDC-IDRI-0474",
+      "series_uid": "1.3.6.1.4.1.14519.5.2.1.6279.6001.969607480572818589276327766720",
+      "sop_uid": "1.3.6.1.4.1.14519.5.2.1.6279.6001.243532781755786356271428383793",
+      "annotation_xml": "tcia-lidc-xml/187/218.xml",
+      "split": "train",
+      "image": "data/processed/images/LIDC-IDRI-0474_243532781755786356271428383793.png",
+      "mask": "data/processed/masks/LIDC-IDRI-0474_243532781755786356271428383793.png",
+      "source_dicom": "data/raw/dicom/LIDC-IDRI-0474_243532781755786356271428383793.dcm",
+      "source_sha256": "b68eee4432ae6681c21929dbb88ee57e01b6258038739defd0ade7738fbdb087",
+      "image_sha256": "69fedf4a5ac2d5e20159e79befe779bc05b767b7877432541a6ae481ab5a4771",
+      "mask_sha256": "4377dc7772467c7fa268095b76255fda128539cc26ba36f0b7b62489ecfc4d72",
+      "shape": [
+        512,
+        512
+      ],
+      "roi_pixels": 17,
+      "contour_count": 1,
+      "pixel_spacing": [
+        0.642578125,
+        0.642578125
+      ],
+      "z": -164.1
+    },
+    {
+      "id": "LIDC-IDRI-0474_261768180530164823733024890596",
+      "subject_id": "LIDC-IDRI-0474",
+      "series_uid": "1.3.6.1.4.1.14519.5.2.1.6279.6001.969607480572818589276327766720",
+      "sop_uid": "1.3.6.1.4.1.14519.5.2.1.6279.6001.261768180530164823733024890596",
+      "annotation_xml": "tcia-lidc-xml/187/218.xml",
+      "split": "train",
+      "image": "data/processed/images/LIDC-IDRI-0474_261768180530164823733024890596.png",
+      "mask": "data/processed/masks/LIDC-IDRI-0474_261768180530164823733024890596.png",
+      "source_dicom": "data/raw/dicom/LIDC-IDRI-0474_261768180530164823733024890596.dcm",
+      "source_sha256": "85681fdff296c579012ce2540c868d1e1813382241529d41695bb07789a8c464",
+      "image_sha256": "b73d292ec52cf98c582b25eafb5c32831c39f5902ad07340f1bb9d3e5531c2e0",
+      "mask_sha256": "79a32ac9a2d354a4f639174c683191ef77cc3f7daac0a13cdb7504f482b9f51c",
+      "shape": [
+        512,
+        512
+      ],
+      "roi_pixels": 50,
+      "contour_count": 2,
+      "pixel_spacing": [
+        0.642578125,
+        0.642578125
+      ],
+      "z": -221.7
+    },
+    {
+      "id": "LIDC-IDRI-0480_101540962263710268428507217915",
+      "subject_id": "LIDC-IDRI-0480",
+      "series_uid": "1.3.6.1.4.1.14519.5.2.1.6279.6001.979083010707182900091062408058",
+      "sop_uid": "1.3.6.1.4.1.14519.5.2.1.6279.6001.101540962263710268428507217915",
+      "annotation_xml": "tcia-lidc-xml/187/224.xml",
+      "split": "train",
+      "image": "data/processed/images/LIDC-IDRI-0480_101540962263710268428507217915.png",
+      "mask": "data/processed/masks/LIDC-IDRI-0480_101540962263710268428507217915.png",
+      "source_dicom": "data/raw/dicom/LIDC-IDRI-0480_101540962263710268428507217915.dcm",
+      "source_sha256": "e2b0c2ae0756c68ad2cd39ac22c574b9008fb532f845f95328b780232189b63c",
+      "image_sha256": "7b10f2d76d3eef53cc57fd5abd7d95bf5d049adcaef3b14fe727dcd72d0b9922",
+      "mask_sha256": "824d994f2548760fce11c91365dd5dcf19f180e143e731f83bdfe4379dcde99b",
+      "shape": [
+        512,
+        512
+      ],
+      "roi_pixels": 179,
+      "contour_count": 4,
+      "pixel_spacing": [
+        0.664062,
+        0.664062
+      ],
+      "z": -123.239998
+    },
+    {
+      "id": "LIDC-IDRI-0480_242802987961192005237946835732",
+      "subject_id": "LIDC-IDRI-0480",
+      "series_uid": "1.3.6.1.4.1.14519.5.2.1.6279.6001.979083010707182900091062408058",
+      "sop_uid": "1.3.6.1.4.1.14519.5.2.1.6279.6001.242802987961192005237946835732",
+      "annotation_xml": "tcia-lidc-xml/187/224.xml",
+      "split": "train",
+      "image": "data/processed/images/LIDC-IDRI-0480_242802987961192005237946835732.png",
+      "mask": "data/processed/masks/LIDC-IDRI-0480_242802987961192005237946835732.png",
+      "source_dicom": "data/raw/dicom/LIDC-IDRI-0480_242802987961192005237946835732.dcm",
+      "source_sha256": "fab23546e08c206fb9247a43930bd1ae0e7ec75a5117d5764ea1868f32e95324",
+      "image_sha256": "fba75ffccf019d45b54a7301d5e91ff59f3f306c7dec697892d22c4c3747562a",
+      "mask_sha256": "687c88e457a47c7819617a655b235897f0a91e668f126c6a8cbfa266bf9467eb",
+      "shape": [
+        512,
+        512
+      ],
+      "roi_pixels": 76,
+      "contour_count": 1,
+      "pixel_spacing": [
+        0.664062,
+        0.664062
+      ],
+      "z": -29.24
+    },
+    {
+      "id": "LIDC-IDRI-0480_336648741766032035982946384792",
+      "subject_id": "LIDC-IDRI-0480",
+      "series_uid": "1.3.6.1.4.1.14519.5.2.1.6279.6001.979083010707182900091062408058",
+      "sop_uid": "1.3.6.1.4.1.14519.5.2.1.6279.6001.336648741766032035982946384792",
+      "annotation_xml": "tcia-lidc-xml/187/224.xml",
+      "split": "train",
+      "image": "data/processed/images/LIDC-IDRI-0480_336648741766032035982946384792.png",
+      "mask": "data/processed/masks/LIDC-IDRI-0480_336648741766032035982946384792.png",
+      "source_dicom": "data/raw/dicom/LIDC-IDRI-0480_336648741766032035982946384792.dcm",
+      "source_sha256": "19c84ba1172d6a86277c1d7e8f2cc71123f11bfeb78dc0196eecb513f4610470",
+      "image_sha256": "6878aa5f9545e67cfef326c92aa5aa9a3f574368cbac736efb0238e838e54ac1",
+      "mask_sha256": "68b86467a6a6989d0f143a6dc6cbf6698beb12374a2667eb049ed84f249293cb",
+      "shape": [
+        512,
+        512
+      ],
+      "roi_pixels": 191,
+      "contour_count": 4,
+      "pixel_spacing": [
+        0.664062,
+        0.664062
+      ],
+      "z": -125.239998
+    },
+    {
+      "id": "LIDC-IDRI-0551_191154469174824037545693998054",
+      "subject_id": "LIDC-IDRI-0551",
+      "series_uid": "1.3.6.1.4.1.14519.5.2.1.6279.6001.270788655216695628640355888562",
+      "sop_uid": "1.3.6.1.4.1.14519.5.2.1.6279.6001.191154469174824037545693998054",
+      "annotation_xml": "tcia-lidc-xml/187/296.xml",
+      "split": "test",
+      "image": "data/processed/images/LIDC-IDRI-0551_191154469174824037545693998054.png",
+      "mask": "data/processed/masks/LIDC-IDRI-0551_191154469174824037545693998054.png",
+      "source_dicom": "data/raw/dicom/LIDC-IDRI-0551_191154469174824037545693998054.dcm",
+      "source_sha256": "acb1a476128ab4831e2051ff096c465fd9b9d04f025c561e1c95db438032aff7",
+      "image_sha256": "69abce9f2c537f692452bfbc0480bef9e7b131dae36ac1cc7a362bd429c5e76e",
+      "mask_sha256": "67e2ef9c3ed4f531d82cb5a97bbc083c2dcfcc165dc30b26e43238e1e3911705",
+      "shape": [
+        512,
+        512
+      ],
+      "roi_pixels": 26,
+      "contour_count": 1,
+      "pixel_spacing": [
+        0.703125,
+        0.703125
+      ],
+      "z": -78.294998
+    },
+    {
+      "id": "LIDC-IDRI-0551_297288171095069585584112110410",
+      "subject_id": "LIDC-IDRI-0551",
+      "series_uid": "1.3.6.1.4.1.14519.5.2.1.6279.6001.270788655216695628640355888562",
+      "sop_uid": "1.3.6.1.4.1.14519.5.2.1.6279.6001.297288171095069585584112110410",
+      "annotation_xml": "tcia-lidc-xml/187/296.xml",
+      "split": "test",
+      "image": "data/processed/images/LIDC-IDRI-0551_297288171095069585584112110410.png",
+      "mask": "data/processed/masks/LIDC-IDRI-0551_297288171095069585584112110410.png",
+      "source_dicom": "data/raw/dicom/LIDC-IDRI-0551_297288171095069585584112110410.dcm",
+      "source_sha256": "f9578e81b67d7edc326833f45ddc368334ab7284c6dc8a337a7c21a6c86194f3",
+      "image_sha256": "08d5d004e448242731171b77388e25e40e625299df511530cf0d6b2587530426",
+      "mask_sha256": "b5254ee16aa036581060702fc82aa311882a91ab67ec67d5a6e4087f07c95dcc",
+      "shape": [
+        512,
+        512
+      ],
+      "roi_pixels": 24,
+      "contour_count": 1,
+      "pixel_spacing": [
+        0.703125,
+        0.703125
+      ],
+      "z": -80.794998
+    },
+    {
+      "id": "LIDC-IDRI-0551_780985458231794670512444812074",
+      "subject_id": "LIDC-IDRI-0551",
+      "series_uid": "1.3.6.1.4.1.14519.5.2.1.6279.6001.270788655216695628640355888562",
+      "sop_uid": "1.3.6.1.4.1.14519.5.2.1.6279.6001.780985458231794670512444812074",
+      "annotation_xml": "tcia-lidc-xml/187/296.xml",
+      "split": "test",
+      "image": "data/processed/images/LIDC-IDRI-0551_780985458231794670512444812074.png",
+      "mask": "data/processed/masks/LIDC-IDRI-0551_780985458231794670512444812074.png",
+      "source_dicom": "data/raw/dicom/LIDC-IDRI-0551_780985458231794670512444812074.dcm",
+      "source_sha256": "b14796a8ddd0682074e8b2ef8d7037e2999d81d2a183e6872ed6128c41462e41",
+      "image_sha256": "f6d3e30c647319a62061eeb96170667150c15cbbecdd89978ba9109871a27354",
+      "mask_sha256": "60414eb17f6483073750aec386a72031f1627544d758c06d0c128a9a6b8c0bf1",
+      "shape": [
+        512,
+        512
+      ],
+      "roi_pixels": 43,
+      "contour_count": 1,
+      "pixel_spacing": [
+        0.703125,
+        0.703125
+      ],
+      "z": -79.544998
+    }
+  ],
+  "errors": []
+}
